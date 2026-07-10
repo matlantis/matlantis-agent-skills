@@ -3,7 +3,7 @@ name: mt-dynamics
 description: >
   分子動力学(MD)シミュレーションを扱うスキルです。
   Langevin, VelocityVerlet, NVTBerendsen, NPTBerendsen, NVE, NVT, NPT,
-  MaxwellBoltzmannDistribution, MDLogger, timestep, friction, temperature_K,
+  MaxwellBoltzmannDistribution, thermalize_momenta, exact_temperature, MDLogger, timestep, friction, temperature_K,
   MDFeature, MDFeatureResult, ASEMDSystem, LangevinIntegrator, NPTIntegrator,
   チェックポイント, checkpoint,
   PostMDDiffusionFeature, PostMDSpecificHeatFeature,
@@ -87,6 +87,23 @@ Stationary(atoms)       # 重心運動（全体の並進）を除去
 # トラジェクトリ保存
 traj = Trajectory("md.traj", "w", atoms)
 ```
+
+**ASE 3.29 以降の推奨対応（`thermalize_momenta`）**: ASE 3.29 で `MaxwellBoltzmannDistribution` は非推奨（deprecated）となり、後継の `thermalize_momenta` への移行が推奨されています。引数はほぼ同一で、そのまま置き換えられます。`MaxwellBoltzmannDistribution` も 3.29 では `DeprecationWarning` 付きで動作し続けますが、3.29 未満の ASE には `thermalize_momenta` が存在しないため、Matlantis 環境の ASE バージョンに応じて選択してください（新規コードは `thermalize_momenta` を推奨）。
+
+```python
+# ASE 3.29 以降
+from ase.md.velocitydistribution import thermalize_momenta, Stationary, ZeroRotation
+
+thermalize_momenta(atoms, temperature_K=300)          # MaxwellBoltzmannDistribution(atoms, temperature_K=300) と等価
+Stationary(atoms)
+# 再現性が必要な場合: thermalize_momenta(atoms, temperature_K=300, rng=rng)
+```
+
+引数の対応は以下の通りです（それ以外の `atoms` / `temperature_K` / `rng` は同じ）。
+
+| `MaxwellBoltzmannDistribution` | `thermalize_momenta`（3.29+） |
+| :--- | :--- |
+| `force_temp=True`（運動エネルギーを厳密に 3/2 N k T へ再スケール） | `exact_temperature=True` |
 
 **初期温度の低下に注意**: 構造最適化済み（ポテンシャル極小）の構造に `MaxwellBoltzmannDistribution(temperature_K=T)` で速度を与えると、エネルギー等分配により運動エネルギーの約半分がポテンシャルエネルギーに流れ、温度は T/2 程度まで低下します。NVT / NPT では熱浴が回復させますが、NVE では低温のまま進行します。NVE で目標温度にしたい場合は 2T で初期化するか、先に NVT で平衡化してから NVE に切り替えてください。
 
@@ -339,7 +356,7 @@ from matlantis_features.features.md import (
 )
 from matlantis_features.utils.calculators import pfp_estimator_fn
 
-estimator_fn = pfp_estimator_fn(model_version="v8.0.0", calc_mode="PBE")
+estimator_fn = pfp_estimator_fn(model_version="v9.0.0", calc_mode="R2SCAN")
 
 # MD 系の作成と初期温度の付与
 mdsys = ASEMDSystem(atoms.copy())
@@ -591,6 +608,7 @@ Matlantis 上での PLUMED の実行（PFP との接続）は LAMMPS 経由で�
 | NPT でセルが真空ごと潰れる | slab・分子など真空を含む系に NPT を適用した | NVT を使用する。面内のみ緩和したい場合は `mask` でセル自由度を制限する |
 | エネルギー保存が悪い (NVE) | タイムステップが大きすぎる | タイムステップを小さくしてください (0.5 fs 以下) |
 | `FutureWarning: NPT thermostat has been moved/renamed` | ASE 3.28 以降で `NPT` が `MelchionnaNPT` に改名された | 警告のみで動作は継続。ASE 3.28 以降では `ase.md.melchionna.MelchionnaNPT` への移行を検討 |
+| `DeprecationWarning: MaxwellBoltzmannDistribution` | ASE 3.29 で `MaxwellBoltzmannDistribution` が非推奨化された | 警告のみで動作は継続。ASE 3.29 以降では `thermalize_momenta`（`force_temp` は `exact_temperature` に対応）への移行を検討（準備段階の該当ノート参照） |
 | 化学反応が起こらない | 活性化エネルギーの大きな化学反応はレアイベントであるため、MD のタイムスケール（~ns）では観測困難 | NEB などの反応経路探索手法（reaction/SKILL.md）、加速 MD、メタダイナミクス（本ガイドの PLUMED 参照）など、化学反応の計算に適した手法を使用する。熱分解のような逐次反応は高温 MD で加速して直接観測する（本ガイドの熱分解参照） |
 | 計算が途中で止まる | サーバータイムアウトやリソース不足 | `max_retries` を増やし、チェックポイントからリスタートしてください |
 

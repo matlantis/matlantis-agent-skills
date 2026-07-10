@@ -149,7 +149,7 @@ matlantis-features は構造最適化のための高レベル API を提供し�
 from matlantis_features.features.common.opt import BFGSASEOptFeature
 from matlantis_features.utils.calculators import pfp_estimator_fn
 
-estimator_fn = pfp_estimator_fn(model_version="v8.0.0")
+estimator_fn = pfp_estimator_fn(model_version="v9.0.0")
 
 opt = BFGSASEOptFeature(fmax=0.01, n_run=1000, estimator_fn=estimator_fn)
 result = opt(atoms)
@@ -191,7 +191,7 @@ from matlantis_features.features.common.opt import ASEOptFeature
 from matlantis_features.utils.calculators import pfp_estimator_fn
 from ase.optimize import GPMin
 
-estimator_fn = pfp_estimator_fn(model_version="v8.0.0")
+estimator_fn = pfp_estimator_fn(model_version="v9.0.0")
 
 def get_optimizer(atoms):
     return GPMin(atoms, logfile=None)

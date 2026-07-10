@@ -8,7 +8,7 @@ description: >
   Hubbard U, D3分散補正,
   対応元素, supported_elements,
   PFP適用範囲外, 励起状態, 帯電系, 電子物性, HOMO, LUMO, バンドギャップ, 粗視化, 磁気秩序,
-  model_version (calc_mode との組み合わせの範囲で)
+  model_version, バージョン選択, 最新版, v9.0.0, latest, 推奨バージョン (calc_mode との組み合わせの範囲で)
   に関するコード生成・モード選択判断時に使用してください。
 ---
 
@@ -48,6 +48,17 @@ PFP は複数の汎関数に基づく計算モード (calc_mode) を提供して
 | `R2SCAN` | meta-GGA R2SCAN | 96元素（v8.0.0では72元素, v7.0.0以前では使用不可） | バルク系で汎用・高精度（v9.0.0でデフォルト） |
 | `R2SCAN_PLUS_D3` | meta-GGA R2SCAN + D3 | 96元素（v8.0.0では72元素, v7.0.0以前では使用不可） | 汎用・高精度（v8.0.0では定量評価） |
 | `WB97XD`  (旧: `MOLECULE`)| hybrid omegaB97X-D | 9元素のみ | 有機分子単分子（非推奨、DFT結果の再現用途のみ） |
+
+## バージョン (model_version)
+
+PFP には複数のモデルバージョンがあり、`Estimator(model_version=...)` で指定します。
+
+- バージョンは数値が大きいほど新しい版です（一般的なパッケージのセマンティックバージョニングと同じ。例: v9.0.0 > v8.0.0）。
+- 新しいバージョンほど学習データが多く、より広い物質系に対して汎用的かつ高精度になります。**特別な理由（過去の計算の再現など）がなければ最新版の使用を推奨します。**
+- 現時点の最新版は **v9.0.0**（2026/05/26 リリース、デフォルト calc_mode は R2SCAN）です。
+- **バージョンは `model_version="v9.0.0"` のように明示的に固定して指定することを推奨します。** `model_version="latest"` は使用しないでください。将来 PFP がアップデートされた際に解決される版が変わり、計算結果や挙動が予期せず変化する可能性があるためです（再現性の観点からも明示指定が安全）。
+- 利用可能なバージョンの確認: `estimator.available_models`
+- 各バージョンの対応元素・デフォルト calc_mode・リリース時期の詳細は guidebook の PFP Versions (`matlantis/references/guidebook/pfp_versions.md`) を参照。
 
 ## 対応元素
 

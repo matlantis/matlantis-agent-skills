@@ -64,7 +64,7 @@ from pfp_api_client.pfp.estimator import Estimator
 from pfp_api_client.pfp.calculators.ase_calculator import ASECalculator
 
 
-def build_calculator(calc_mode: str = "pbe", model_version: str = "latest") -> ASECalculator:
+def build_calculator(calc_mode: str = "r2scan", model_version: str = "v9.0.0") -> ASECalculator:
     """統一された calculator を生成する。全構造で同一条件を保証。"""
     estimator = Estimator(calc_mode=calc_mode, model_version=model_version)
     return ASECalculator(estimator)
@@ -151,7 +151,7 @@ from pfp_api_client.pfp.calculators.ase_calculator import ASECalculator
 
 
 def setup_calc() -> ASECalculator:
-    return ASECalculator(Estimator(calc_mode="pbe_plus_d3", model_version="latest"))
+    return ASECalculator(Estimator(calc_mode="r2scan_plus_d3", model_version="v9.0.0"))
 
 
 def generate_candidates(slab, adsorbate, n_candidates: int = 20) -> List:
@@ -224,7 +224,7 @@ if __name__ == "__main__":
 
 **ポイント**:
 - `filter_by_initial_force` で初期の力が大きい候補を早期に除外します。これにより、不適切な初期配置での無駄な最適化を回避し、全体処理時間を大幅に短縮できます
-- 吸着計算では `calc_mode="pbe_plus_d3"` のように D3 分散補正を含むモードを使用してください（分子間相互作用が重要なため）
+- 吸着計算では `calc_mode="r2scan_plus_d3"` のように D3 分散補正を含むモードを使用してください（分子間相互作用が重要なため）
 - 乱数シード (`seed=42`) を固定することで再現性を確保しています
 - 吸着構造探索では `TH_max_f`, `TH_min_f` による初期の力の閾値と結合長変化の閾値 `tol` も活用できます
 - 単一系での吸着エネルギー計算やサイト探索の基礎は `adsorption/SKILL.md` を参照してください
@@ -250,7 +250,7 @@ from pfp_api_client.pfp.calculators.ase_calculator import ASECalculator
 
 
 def create_calc() -> ASECalculator:
-    return ASECalculator(Estimator(calc_mode="pbe", model_version="latest"))
+    return ASECalculator(Estimator(calc_mode="r2scan", model_version="v9.0.0"))
 
 
 def make_vacancy_candidate(base_atoms, remove_index: int):

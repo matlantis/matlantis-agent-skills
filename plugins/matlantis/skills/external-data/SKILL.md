@@ -240,7 +240,7 @@ def reoptimize_with_pfp(atoms, calc_mode="PBE", fmax=0.01):
     - 後続の計算（物性、反応経路等）の一貫性を確保するため
     """
     calc = ASECalculator(
-        Estimator(model_version="v8.0.0", calc_mode=calc_mode)
+        Estimator(model_version="v9.0.0", calc_mode=calc_mode)
     )
     atoms.calc = calc
 

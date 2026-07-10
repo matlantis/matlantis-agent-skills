@@ -287,7 +287,7 @@ atoms = Atoms(symbols=["Si"] * 64, positions=positions, cell=cell, pbc=True)
 モデリング操作後に原子の異常な接近がないか検証します。
 
 ```python
-from pfcc_extras.structure.collision import (
+from pfcc_extras.structure.connectivity import (
     exists_colliding_atom,
     generate_colliding_info_dataframe,
     CollisionDetector,

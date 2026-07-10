@@ -511,7 +511,7 @@ iso.export("Li_isosurface.cube")   # Gaussian cube 形式で出力
 from pfcc_extras.analysis.eos import calculate_bulk_modulus
 
 def get_calc():
-    return get_pfp_calculator(calc_mode="crystal_u0", model_version="latest")
+    return get_pfp_calculator(calc_mode="r2scan", model_version="v9.0.0")
 
 V0, E0, B = calculate_bulk_modulus(
     atoms=atoms,
@@ -610,7 +610,7 @@ from pfcc_extras.adsorption.adsorption_structure_search import (
 
 # スラブへの吸着
 study = adstructure_search_for_slab(
-    calc_mode="crystal_u0_plus_d3", model_version="latest",
+    calc_mode="r2scan_plus_d3", model_version="v9.0.0",
     molec_path="molec_opt.traj", slab_path="Slab.traj",
     TH_max_f=5.0, TH_min_f=0.0005, tol=0.5,
     output_path="output/", study_name="slab_study", n_trials=100,
@@ -647,7 +647,7 @@ improvement_evaluator = BestValueStagnationEvaluator(max_stagnation_trials=150)
 terminator = Terminator(improvement_evaluator=improvement_evaluator)
 
 study = adstructure_search_for_slab(
-    calc_mode="crystal_u0_plus_d3",
+    calc_mode="r2scan_plus_d3",
     ...,
     n_trials=1000,                              # 大きめに設定しておく
     sampler=optuna.samplers.TPESampler(),
@@ -916,10 +916,10 @@ traj_corrected = modify_trajectory_by_mic(traj)
 ```python
 from pfcc_extras.calculators.pfp_calculator import get_pfp_calculator
 
-calc = get_pfp_calculator(calc_mode="crystal_u0", model_version="latest", priority=50)
+calc = get_pfp_calculator(calc_mode="r2scan", model_version="v9.0.0", priority=50)
 
 # config dict で一括指定
-calc = get_pfp_calculator(config={"calc_mode": "crystal_u0", "model_version": "v8.0.0"})
+calc = get_pfp_calculator(config={"calc_mode": "r2scan", "model_version": "v9.0.0"})
 
 # EMT で強制フォールバック（テスト用）
 calc = get_pfp_calculator(model_version="emt")

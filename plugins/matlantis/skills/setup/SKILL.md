@@ -68,8 +68,8 @@ from pfp_api_client.pfp.calculators.ase_calculator import ASECalculator
 
 # Estimator を作成（モデルバージョン・計算モードを指定）
 estimator = Estimator(
-    model_version="v8.0.0",
-    calc_mode=EstimatorCalcMode.PBE,
+    model_version="v9.0.0",
+    calc_mode=EstimatorCalcMode.R2SCAN,
     max_retries=15  # サーバー混雑時のリトライ（10-15 推奨）
 )
 
@@ -83,11 +83,11 @@ atoms.calc = calculator
 リトライ付きファクトリ関数として定義する場合:
 
 ```python
-def get_calculator(calc_mode: str = "PBE", max_retries: int = 15) -> ASECalculator:
+def get_calculator(calc_mode: str = "R2SCAN", max_retries: int = 15) -> ASECalculator:
     """PFP Calculator を初期化する。"""
     estimator = Estimator(
         calc_mode=calc_mode,
-        model_version="v8.0.0",
+        model_version="v9.0.0",
         max_retries=max_retries
     )
     calculator = ASECalculator(estimator)
@@ -104,13 +104,13 @@ from pfp_api_client.pfp.estimator import EstimatorCalcMode
 
 # 組み込みファクトリ
 estimator_fn = pfp_estimator_fn(
-    model_version="v8.0.0",
-    calc_mode=EstimatorCalcMode.PBE,
+    model_version="v9.0.0",
+    calc_mode=EstimatorCalcMode.R2SCAN,
 )
 
 # またはカスタムファクトリ
 def my_estimator_fn():
-    return Estimator(model_version="v8.0.0", calc_mode=EstimatorCalcMode.R2SCAN)
+    return Estimator(model_version="v9.0.0", calc_mode=EstimatorCalcMode.R2SCAN)
 ```
 
 ### パターン C: エネルギー・力・応力の取得
@@ -220,8 +220,8 @@ energy = atoms.get_potential_energy()  # 再計算
 ```python
 from pfp_api_client.pfp.estimator import Estimator
 
-estimator = Estimator(model_version="v8.0.0", calc_mode="PBE")
-elements = estimator.supported_elements(model_version="v8.0.0", calc_mode="PBE")
+estimator = Estimator(model_version="v9.0.0", calc_mode="R2SCAN")
+elements = estimator.supported_elements(model_version="v9.0.0", calc_mode="R2SCAN")
 print(f"Supported elements: {elements}")
 print(f"Number of supported elements: {len(elements)}")
 ```
@@ -273,7 +273,7 @@ def ensure_output_dir(path: str) -> str:
 
 ### 重要な注意事項
 
-1. **model_version は常に明示する**: 指定しないと最新版が使われ、将来的に計算結果が変動するリスクがあります。`model_version="v8.0.0"` のようにバージョンを固定してください。
+1. **model_version は常に明示する**: 指定しないと最新版が使われ、将来的に計算結果が変動するリスクがあります。`model_version="v9.0.0"` のようにバージョンを固定してください。
 
 2. **Estimator は共有しない**: 1 つの Estimator を複数の ASECalculator で共有してはいけません。Calculator ごとに個別の Estimator を生成してください。
 

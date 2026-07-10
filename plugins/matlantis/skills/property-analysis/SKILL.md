@@ -64,37 +64,63 @@ matlantis-features ライブラリは、これらの物性計算を高レベル 
 
 弾性定数は、結晶に微小ひずみを付加した際の応力応答から求めます。
 
-1. 最適化済みの結晶構造を用意する
-2. 6 つの独立な小ひずみ（Voigt 表記）を付加する
-3. 各ひずみ下で原子位置のみ再緩和する
-4. `get_stress()` から弾性定数テンソルを計算する
+1. 原子位置とセルの両方を最適化した結晶構造を用意する
+2. 対角ひずみ（伸張・圧縮）と非対角ひずみ（剪断）を複数の大きさで付加する
+3. 各ひずみ下で**原子位置のみ**を再緩和し（セル形状は固定）、応力を計算する
+4. ひずみ-応力の線形フィッティングから 6×6 の弾性定数テンソルを求める
 
 #### 実装
 
 ```python
+import numpy as np
 from matlantis_features.features.elasticity import (
     ElasticTensorFeature,
     PostElasticPropertiesFeature,
 )
+from matlantis_features.features.common import FireASEOptFeature
 from matlantis_features.utils.calculators import pfp_estimator_fn
 
-estimator_fn = pfp_estimator_fn(model_version="v8.0.0", calc_mode="PBE")
+estimator_fn = pfp_estimator_fn(model_version="v9.0.0", calc_mode="R2SCAN")
+
+# Step 0: 原子位置とセルの両方を最適化（弾性テンソル計算の前提）
+#   セルも緩和するため filter=True の optimizer を使う
+cell_opt = FireASEOptFeature(filter=True, estimator_fn=estimator_fn)
+opt_result = cell_opt(atoms)
 
 # Step 1: 弾性テンソルの計算
-elastic = ElasticTensorFeature(estimator_fn=estimator_fn)
-elastic_result = elastic(optimized_atoms)
+#   diagonal_strains: 伸張・圧縮ひずみ / off_diagonal_strains: 剪断ひずみ（いずれも必須引数）
+diagonal_strains = [-0.015, -0.01, -0.005, 0.005, 0.01, 0.015]
+off_diagonal_strains = [-0.03, -0.02, -0.01, 0.01, 0.02, 0.03]
+elastic = ElasticTensorFeature(
+    diagonal_strains=diagonal_strains,
+    off_diagonal_strains=off_diagonal_strains,
+    # ひずみ印加後の「原子位置のみ」再緩和用。filter を付けない（=セル固定）新しいインスタンスを渡す。
+    # Step 0 の filter=True の optimizer は使い回さない（後述の注意参照）。
+    optimizer=FireASEOptFeature(estimator_fn=estimator_fn),
+    check_symmetry=True,        # 格子対称性に基づく既約テンソルの検証
+    estimator_fn=estimator_fn,
+)
+elastic_result = elastic(opt_result.atoms)
+
+# 6x6 弾性テンソル（GPa 単位）。ElasticTensor オブジェクトの elastic_tensor 属性で取得
+print(np.round(elastic_result.elastic_tensor))
 
 # Step 2: 物性値の算出
 props = PostElasticPropertiesFeature()
-props_result = props(elastic_result)
+results = props(elastic_result)
 
-# 結果の取得
-# Young's modulus, shear modulus, bulk modulus, Poisson's ratio
-print(f"Young's modulus: {props_result.youngs_modulus} GPa")
-print(f"Shear modulus: {props_result.shear_modulus} GPa")
-print(f"Bulk modulus: {props_result.bulk_modulus} GPa")
-print(f"Poisson's ratio: {props_result.poissons_ratio}")
+# 結果の取得（属性名は単数形: young_modulus / poisson_ratio）
+print(f"Bulk Modulus    {results.bulk_modulus:3.2f} GPa")
+print(f"Young's Modulus {results.young_modulus:3.2f} GPa")
+print(f"Shear Modulus   {results.shear_modulus:3.2f} GPa")
+print(f"Poisson ratio   {results.poisson_ratio:3.2f}")
 ```
+
+**注意**:
+
+- `ElasticTensorFeature` は `diagonal_strains`・`off_diagonal_strains`・`optimizer` が**必須引数**です。`estimator_fn` だけでは初期化できません。
+- **optimizer は使い回さない**: `optimizer` にはひずみ印加後の**原子位置のみ**を緩和するもの（`filter=False`、デフォルト）を渡します。Step 0 のセル最適化用（`filter=True`）optimizer をそのまま渡すと、各ひずみ状態でセルまで緩んで応力が消え、非現実的な弾性定数になります（`ElasticTensorFeature` は filter 有効時に警告を出します）。事前最適化用とは別のインスタンスを用意してください。
+- **物性値の属性名は単数形**です: `young_modulus`・`poisson_ratio`（`youngs_modulus` / `poissons_ratio` は存在しません）。ほかに `bulk_modulus`・`shear_modulus`・`anisotropy`・`vicker_hardness`・`compliance_tensor` などが取得できます。方向依存の値は `results.get_prop_results(dir1=[1,1,1], dir2=[1,-1,0])` で取得します。
 
 ### パターン B: フォノン計算
 
@@ -119,7 +145,7 @@ from matlantis_features.features.phonon import (
     PostPhononThermochemistryFeature,
 )
 
-estimator_fn = pfp_estimator_fn(model_version="v8.0.0", calc_mode="PBE")
+estimator_fn = pfp_estimator_fn(model_version="v9.0.0", calc_mode="R2SCAN")
 
 # Step 1: 力定数の計算
 # supercell: スーパーセルのサイズ（大きいほど正確だが遅い。4-6で開始推奨）
@@ -183,7 +209,7 @@ from matlantis_features.features.md import (
     PostMDDiffusionFeature,
 )
 
-estimator_fn = pfp_estimator_fn(model_version="v8.0.0", calc_mode="PBE")
+estimator_fn = pfp_estimator_fn(model_version="v9.0.0", calc_mode="R2SCAN")
 
 # Step 1: MD trajectoryの生成
 md = MDFeature(
@@ -288,7 +314,7 @@ from matlantis_features.features.common.gas_formation_enthalpy import (
     GasStandardFormationEnthalpyFeature,
 )
 
-estimator_fn = pfp_estimator_fn(model_version="v8.0.0", calc_mode="PBE")
+estimator_fn = pfp_estimator_fn(model_version="v9.0.0", calc_mode="R2SCAN")
 
 # 振動解析
 vib = VibrationFeature(delta=0.01, estimator_fn=estimator_fn)
@@ -311,15 +337,6 @@ MD trajectory から振動状態密度を計算します。速度自己相関関
 # MD trajectoryから速度自己相関関数を計算し、
 # フーリエ変換で振動状態密度を得る
 # 実装は解析ライブラリに依存
-```
-
-### パターン K: Dipole 計算（gRPC）
-
-双極子モーメントの計算には gRPC 経由のインターフェースを使用します。
-
-```python
-# Dipole feature は gRPC 経由で利用可能
-# 詳細は matlantis-features の API リファレンスを参照
 ```
 
 ## ベストプラクティス

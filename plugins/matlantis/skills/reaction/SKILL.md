@@ -216,8 +216,8 @@ def run_neb(
     k: float = 0.1,
     fmax: float = 0.05,
     steps: int = 500,
-    model_version: str = "v8.0.0",
-    calc_mode: str = "PBE"
+    model_version: str = "v9.0.0",
+    calc_mode: str = "R2SCAN_PLUS_D3"
 ) -> list:
     """
     ASE NEB法による反応経路探索。
@@ -595,7 +595,7 @@ ts = images[int(np.argmax(energies))].copy()
 # ts.set_constraint(FixAtoms(indices=[...]))
 
 ts.calc = ASECalculator(
-    Estimator(model_version="v8.0.0", calc_mode="PBE")
+    Estimator(model_version="v9.0.0", calc_mode="R2SCAN_PLUS_D3")
 )
 
 # Sella はデフォルトで一次の鞍点に向かって最適化する

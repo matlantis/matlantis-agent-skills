@@ -65,7 +65,7 @@ from pfp_api_client.pfp.calculators.ase_calculator import ASECalculator
 from pfp_api_client.pfp.estimator import Estimator, EstimatorCalcMode
 
 # 基本セットアップ
-estimator = Estimator(model_version="v8.0.0", calc_mode=EstimatorCalcMode.PBE)
+estimator = Estimator(model_version="v9.0.0", calc_mode=EstimatorCalcMode.R2SCAN)
 calculator = ASECalculator(estimator)
 
 # Atoms にアタッチして計算
@@ -87,8 +87,8 @@ from matlantis_features.utils.calculators import pfp_estimator_fn
 from pfp_api_client.pfp.estimator import EstimatorCalcMode
 
 estimator_fn = pfp_estimator_fn(
-    model_version="v8.0.0",
-    calc_mode=EstimatorCalcMode.PBE,
+    model_version="v9.0.0",
+    calc_mode=EstimatorCalcMode.R2SCAN,
 )
 ```
 
