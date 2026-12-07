@@ -33,6 +33,15 @@ python --version > /dev/null 2>&1
 
 上記の条件を満たさない状態では、Python コードの実行や Python 前提の追加調査を続けてはいけません。
 
+### Codex の場合
+
+Codex で動いている場合は、上の確認と案内の代わりに次に従ってください。
+
+- `python` / `python3` や、Python 環境を使うコマンド（`pip` など）を素で実行せず、`mtl-venv run <kernel> -- <command>` で実行してください（例: `mtl-venv run python313 -- python script.py`）。上の確認も `mtl-venv run <kernel> -- python --version` で行います。
+- kernel はユーザーが指定したものを使います。指定がなければ `mtl-venv list` で kind が `matlantis` か `user` の kernel を示し、どれを使うか一度だけ確認してください。kernel が見つからない・使えないというエラーになったら、エラーの内容をユーザーに伝えて確認し、自分で別の kernel に切り替えないでください。
+- 失敗しても `/usr/bin/python3` など別のインタープリターに切り替えないでください。
+- `mtl-venv run` がない場合（`No such command 'run'`、または `mtl-venv` 自体が `command not found`）は、そのことをユーザーに伝えて止まってください。
+
 
 ## Library Architecture
 

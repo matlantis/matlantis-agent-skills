@@ -33,6 +33,8 @@ python --version > /dev/null 2>&1
 
 上記の条件を満たさない状態では、Python 実行や Python パッケージ前提の手順に進まないでください。
 
+Codex で動いている場合は、上の確認の代わりに [matlantis スキル](../matlantis/SKILL.md) の「Environment Preflight」にある「Codex の場合」に従ってください。
+
 ## Notebook Kernel Policy
 
 Matlantis 向けに `.ipynb` を新規作成・更新する場合は、Notebook metadata の `kernelspec` に **既存の kernel 名** を設定してください。`python3` のような汎用名を新規に書き込んではいけません。background job で `kernel 'python3' is not available` になりやすいためです。
